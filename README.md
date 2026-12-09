@@ -1,6 +1,6 @@
 # Spec kickoff prompt
 
-A one-shot prompt that starts a new project with an AI coding agent. The agent gathers the brief, builds a rule book in `context/`, writes and lands `SPECS.md` on its own, and only then builds to the spec. It stops at two gates for review: the rule-book pull request, and the `SPECS.md` pull request.
+A one-shot prompt that starts a new project with an AI coding agent. The agent gathers the brief (and audits any code already in the repo), builds a rule book in `context/`, works out the design with the reviewer as options per system, writes and lands `SPECS.md` on its own, and only then builds the first milestone to the spec. It stops at three gates for review: the rule-book pull request, the design pull request, and the `SPECS.md` pull request.
 
 It began as the pipeline used on AgentHub-Dashboard (Nov–Dec 2026), with everything specific to that project stripped out.
 
@@ -18,8 +18,16 @@ The page has a form with one field per placeholder, and it shows the finished pr
 | `page-template.html` | The page, with `@@PROMPT@@` where the prompt goes. Edit it to change the form or the layout. |
 | `build.py` | Puts `prompt.md` into the template and writes `index.html`. |
 | `index.html` | The built page that gets published. Never edit it by hand. |
+| `fields.md` | Field guide: what goes in each placeholder, with an example and what to check before kickoff. |
+| `fill.py` | Fills `prompt.md` with one project's values: `python3 fill.py projects/<name>`. `python3 fill.py --check` checks that the prompt, the field guide, the page's form and every project list the same fields, that the page shows the guide's hints and examples, and that `index.html` and every project's prompt are freshly built. |
+| `projects/` | One folder per project: its `fields.md` values, the built `kickoff-prompt.md`, and `notes.md` with open gaps. See [projects/README.md](projects/README.md). |
+| `lessons/` | What each project taught us about the template, one file per lesson, with a proposed change and its status. See [lessons/README.md](lessons/README.md). |
 
-Placeholders: `PROJECT NAME`, `SUBJECT MATTER`, `REPO`, `REVIEWER`, `BRIEF SOURCES`, `GRADED RULES`, `TECH CONSTRAINTS`, `IMPLEMENTATION FILES`, `DELIVERABLES`, `PAST BUILD RULES`, `TEST COMMAND`. If you add or rename one in `prompt.md`, also change the `F` list at the top of the script in `page-template.html`, which builds the form.
+## Writing a project's prompt
+
+The live page is quick for a first draft. The repo is where a project's prompt is kept and reviewed: put its values in `projects/<name>/fields.md`, run `python3 fill.py projects/<name>`, and commit both files. Lessons from each run go in `lessons/`, and the ones that change the template land in `prompt.md`.
+
+Placeholders: `PROJECT NAME`, `REPO`, `REVIEWER`, `SUBJECT MATTER`, `BRIEF SOURCES`, `EXISTING CODE`, `GRADED RULES`, `TECH CONSTRAINTS`, `DELIVERABLES`, `FIRST MILESTONE`, `PAST BUILD RULES`, `TEST COMMAND`, `IMPLEMENTATION FILES`, `SPEC OUTLINE`. If you add or rename one in `prompt.md`, also change `fields.md` and the `F` list at the top of the script in `page-template.html`, which builds the form. `python3 fill.py --check` tells you what is out of step.
 
 ## Changing the page (for an agent)
 
