@@ -18,6 +18,14 @@ The page has a form with one field per placeholder, and it shows the finished pr
 | `page-template.html` | The page, with `@@PROMPT@@` where the prompt goes. Edit it to change the form or the layout. |
 | `build.py` | Puts `prompt.md` into the template and writes `index.html`. |
 | `index.html` | The built page that gets published. Never edit it by hand. |
+| `fields.md` | Field guide: what goes in each placeholder, with an example and what to check before kickoff. |
+| `fill.py` | Fills `prompt.md` with one project's values: `python3 fill.py projects/<name>`. `python3 fill.py --check` checks that the prompt, the field guide, the page's form and every project list the same fields. |
+| `projects/` | One folder per project: its `fields.md` values, the built `kickoff-prompt.md`, and `notes.md` with open gaps. See [projects/README.md](projects/README.md). |
+| `lessons/` | What each project taught us about the template, one file per lesson, with a proposed change and its status. See [lessons/README.md](lessons/README.md). |
+
+## Writing a project's prompt
+
+The live page is quick for a first draft. The repo is where a project's prompt is kept and reviewed: put its values in `projects/<name>/fields.md`, run `python3 fill.py projects/<name>`, and commit both files. Lessons from each run go in `lessons/`, and the ones that change the template land in `prompt.md`.
 
 Placeholders: `PROJECT NAME`, `SUBJECT MATTER`, `REPO`, `REVIEWER`, `BRIEF SOURCES`, `GRADED RULES`, `TECH CONSTRAINTS`, `IMPLEMENTATION FILES`, `DELIVERABLES`, `PAST BUILD RULES`, `TEST COMMAND`. If you add or rename one in `prompt.md`, also change the `F` list at the top of the script in `page-template.html`, which builds the form.
 
