@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Kickoff Prompt</title>
+<meta name="claude:search" content="A fill-in prompt builder for starting a new software project with an AI coding agent. Fill in the project name, repository, brief sources and constraints, and the page assembles a one-shot prompt that runs a brief, rule book, SPECS.md and build pipeline. Several drafts are saved with the page and can be switched, duplicated or reset. Copy the result or download it as a Markdown file. Looks like a green work order beside a live preview of the prompt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a tool to fill in and take away
+   IDEA a printed work order: numbered fields on the left, the finished order on the right
+   PICTURE the live prompt itself, placeholders lit coral until filled, filled values in lime
+   COLOUR deep transit green ground band, white sheet, lime-white for filled, coral for missing
+   TYPE Inter Tight 700 titles + Inter body, JetBrains Mono for the prompt
+   LAYOUT laptop: green band with title and progress, then form 40% | preview 60% sticky; phone: title, progress, preview toggle, form */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f5,#0c1513);--sheet:light-dark(#ffffff,#13201d);--ink:light-dark(#0f1a17,#e9f1ee);--mute:light-dark(#4b5c57,#9fb3ad);--line:light-dark(#d5dfdb,#27403a);--green:#00463c;--lime:#e6f5c8;--limeink:light-dark(#2f5d00,#cdf09a);--limebg:light-dark(#e6f5c8,#22381a);--coral:#ff6f59;--coralbg:light-dark(#ffe4de,#4a1f18);--coralink:light-dark(#a52a14,#ffb3a6)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--green);color:#fff;padding:clamp(24px,4vw,48px) max(5vw,16px) clamp(20px,3vw,32px)}
+.top .in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+h1{font:700 clamp(32px,4.4vw,48px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+.lede{margin:0;max-width:62ch;color:#d6ebe4}
+.pipe{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;font-size:14px}
+.pipe span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pipe b{font-weight:600;color:var(--lime)}
+.meter{text-align:right}
+.meter .n{font:700 clamp(40px,6vw,64px)/1 "Inter Tight",sans-serif;color:var(--lime);font-variant-numeric:tabular-nums}
+.meter .l{font-size:14px;color:#d6ebe4}
+.bar{height:8px;background:rgba(255,255,255,.16);border-radius:4px;margin-top:10px;width:200px;overflow:hidden;margin-left:auto}
+.bar i{display:block;height:100%;background:var(--lime);width:0;transition:width .3s}
+main{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 48px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+.form{display:grid;gap:14px}
+.f{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.f.done{border-color:color-mix(in srgb,var(--limeink) 45%,var(--line))}
+.f label{display:flex;gap:10px;align-items:baseline;font-weight:600;font-size:15px}
+.f label .k{font:400 13px "JetBrains Mono",monospace;color:var(--mute);margin-left:auto;white-space:nowrap}
+.f .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--coralbg);color:var(--coralink);font-size:13px;flex:none}
+.f.done .num{background:var(--limebg);color:var(--limeink)}
+.f p{margin:4px 0 8px;color:var(--mute);font-size:14px}
+input,textarea{width:100%;font:16px/1.45 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+textarea{min-height:76px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.ex{font-size:13px;color:var(--mute);margin-top:6px}
+.ex button{font-size:13px;min-height:0;padding:2px 8px;margin-left:6px}
+.out{position:sticky;top:16px;background:var(--sheet);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;max-height:calc(100svh - 32px)}
+.bar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.bar2 h2{font:600 17px "Inter Tight",sans-serif;margin:0 auto 0 0}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.go{background:var(--green);color:#fff;border-color:var(--green)}
+:root[data-theme=dark] button.go{background:var(--lime);color:#0f1a17;border-color:var(--lime)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button.go{background:var(--lime);color:#0f1a17;border-color:var(--lime)}}
+.status{font-size:14px;color:var(--mute);padding:8px 14px;border-bottom:1px solid var(--line);min-height:38px}
+.status.warn{color:var(--coralink)}
+pre{margin:0;padding:16px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13.5px/1.6 "JetBrains Mono",ui-monospace,monospace;flex:1}
+pre .ph{background:var(--coralbg);color:var(--coralink);border-radius:4px;padding:0 3px}
+pre .v{background:var(--limebg);color:var(--limeink);border-radius:4px;padding:0 3px}
+.drafts{max-width:1240px;margin:0 auto;padding:16px max(5vw,16px) 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.drafts label{font-weight:600;font-size:15px}
+select{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);max-width:100%}
+.drafts input{width:auto;flex:1 1 12em;max-width:22em;background:var(--sheet)}
+.sync{font-size:14px;color:var(--mute);flex-basis:100%}
+button.danger{color:var(--coralink);border-color:var(--coral)}
+button:disabled{opacity:.5;cursor:default}
+.how{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:20px}
+.how div{border-top:3px solid var(--green);padding-top:10px}
+:root[data-theme=dark] .how div{border-top-color:var(--lime)}
+.how h3{font:600 17px "Inter Tight",sans-serif;margin:0 0 4px}
+.how p{margin:0;color:var(--mute);font-size:15px}
+.how code{font:13px "JetBrains Mono",monospace}
+.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.out{position:static;max-height:70svh;order:-1}.top .in{grid-template-columns:minmax(0,1fr)}.meter{text-align:left}.bar{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div>
+    <h1>Project kickoff prompt</h1>
+    <p class="lede">Fill in the eleven fields and take the finished prompt to a fresh agent session in the new repo. It plans and builds the project the same way every time, and stops twice for your review.</p>
+    <div class="pipe"><span><b>1</b> Gather the brief</span><span><b>2</b> Rule book</span><span><b>3</b> SPECS.md</span><span><b>4</b> Build to spec</span><span><b>5</b> Final review</span></div>
+  </div>
+  <div class="meter"><div class="n" id="cnt">0 / 11</div><div class="l">fields filled</div><div class="bar"><i id="fill"></i></div></div>
+</div></header>
+
+<section class="drafts" aria-label="Saved drafts">
+  <label for="pick">Draft</label><select id="pick"></select>
+  <input id="dname" type="text" aria-label="Draft name" placeholder="Draft name">
+  <button type="button" id="new">New prompt</button>
+  <button type="button" id="dup">Duplicate</button>
+  <button type="button" id="del">Delete</button>
+  <div class="sync" id="sync" role="status">Loading saved drafts…</div>
+</section>
+<main>
+  <form class="form" id="form" autocomplete="off"></form>
+  <section class="out" aria-label="Finished prompt">
+    <div class="bar2">
+      <h2>Finished prompt</h2>
+      <button type="button" id="copy" class="go">Copy prompt</button>
+      <button type="button" id="dl" hidden>Download .md</button>
+    </div>
+    <div class="status" id="status" role="status"></div>
+    <pre id="pre"></pre>
+  </section>
+</main>
+
+<section class="how" aria-label="How to use it">
+  <div><h3>Paste it into a session</h3><p>Open a new agent session on the target repo and paste the prompt as the first message. Attach or link the brief files it names.</p></div>
+  <div><h3>Or keep it in the repo</h3><p>Download the .md and commit it as <code>docs/kickoff-prompt.md</code>, then start a session with "Follow docs/kickoff-prompt.md".</p></div>
+  <div><h3>Two stops for you</h3><p>Gate 1 is the rule-book PR with open questions and proposed defaults. Gate 2 is the SPECS.md PR, which must merge before any code.</p></div>
+  <div><h3>Drafts are kept</h3><p>Every draft saves with this page as you type, so it follows you between devices and Claude can read or fill it when you ask. "New prompt" starts a blank one and keeps the old one in the Draft list. Write "none" for a field that does not apply.</p>
+    <div class="foot"><button type="button" id="ex">Fill all with examples</button><button type="button" id="clr">Clear this draft</button></div></div>
+</section>
+
+<script type="text/plain" id="tpl">
+# Project kickoff: brief → rule book → SPECS.md → build
+
+You are starting **[[PROJECT NAME]]** in the repository **[[REPO]]**.
+
+What we are building: [[SUBJECT MATTER]]
+
+Your reviewer is **[[REVIEWER]]**. Only they answer open questions, approve exceptions, and merge pull requests.
+
+Inputs (the brief): [[BRIEF SOURCES]]
+
+Hard rules from the client, grader or team, verbatim: [[GRADED RULES]]
+
+Technical constraints: [[TECH CONSTRAINTS]]
+
+Deliverables, in order: [[DELIVERABLES]]
+
+Rules to reuse from past builds: [[PAST BUILD RULES]]
+
+Test command: [[TEST COMMAND]]
+
+Your job is to plan this project and then execute the plan, in the phases below, in order. Each phase depends on the one before it. Do as much as you can in this session, and stop at the two gates marked **GATE**.
+
+## Rules that apply from the first minute
+
+1. **The brief is law.** Where any other document, design, habit or idea disagrees with the brief, the brief wins. Only [[REVIEWER]] can approve a departure from it, and each approved departure is listed at the top of the brief file.
+2. **Never commit to the default branch.** Every change, planning notes included, goes on a branch and reaches the default branch through a pull request that [[REVIEWER]] merges. Never merge your own pull request.
+3. **Spec before code.** No file matching [[IMPLEMENTATION FILES]] may exist on any branch, even as a scratch file, until `SPECS.md` has been committed alone and that commit is on the default branch. Git history cannot be taken back.
+4. **Fetch first.** A cloud clone can start far behind the remote. Run `git fetch origin --prune` before reading anything, and cut branches from the current `origin/<default branch>`.
+5. **Write it down in the turn you learn it, and push.** The next session starts with no memory of this one and sees only what is on GitHub. Unpushed work is lost.
+6. **Never guess silently.** When the brief is unclear, record the question with a proposed default that stays within the brief, then keep working on that default.
+
+## Phase 0: Orient
+
+- Fetch, read the repository as it stands, and read every input listed in [[BRIEF SOURCES]].
+- If the repository already has a `context/` folder or a `SPECS.md`, read it, work out which phase the project is in from what is merged, and continue from there instead of starting over.
+
+## Phase 1: Gather the brief
+
+- Create `context/brief.md`: a complete, faithful transcription of every brief source, split into numbered sections (B0, B1, B2 ...). Keep the client's wording. Put your own notes in square brackets. Open the file with the line "The brief is law" and the list of approved departures (none yet).
+- Put [[REVIEWER]]'s own context messages in the brief too, as their own section.
+- Raw inputs (screenshots, PDFs, exports) may sit in `context/_raw/` while you transcribe them. Delete them in a later commit once they are fully synthesized; git history keeps them. Say in the log entry which commit still has them.
+
+## Phase 2: Build the rule book
+
+Create these files in `context/`. Keep the folder lean: change an existing file before adding a new one, and add no file or routine that a short-lived session will not keep up.
+
+- **`README.md`**: one paragraph on what the project is, a numbered "Start here" reading list (brief, definition of done, to-do, setup, open questions and decisions, the deliverable checklist in hand), and an index table with one row per file or folder in `context/`.
+- **`definition-of-done.md`**: every expectation in the brief as a numbered, checkable item, grouped by category with a letter prefix (for example P for process, S for spec content, T for technical constraints, then one group per feature area, and W for accessibility). Each row has an ID, the requirement, its source (the brief section, `derived` when it follows from a brief rule without being stated, or `decision <file>`), and how a reviewer checks it. Never reuse a prefix that `SPECS.md` will need for its own numbering.
+- **Accessibility and other reusable rules:** read [[PAST BUILD RULES]], keep the rules that fit this project, and add them to the definition of done as their own numbered group, citing where each came from.
+- **`open-questions.md`**: an Open table (number Q1, Q2 ..., the question, a proposed default that stays within the brief, what it affects) and an Answered table. Ask about every gap, ambiguity, unstated format, and conflict between sources.
+- **`decisions/`**: one note per decision or batch of answers from [[REVIEWER]], named `YYYY-MM-DD-<slug>.md`, in their words, saying what it changes. A note that replaces an earlier one marks the old note `superseded by <file>`.
+- **`domain.md`**: the entities, their relationships, and the consistency rules any example or hardcoded data must satisfy.
+- **`deliverables/`**: one checklist per deliverable in [[DELIVERABLES]], each item referencing definition-of-done IDs. The `SPECS.md` checklist holds the required outline (Phase 3), and one more checklist holds a final review script that mirrors how the work will be evaluated.
+- **`todo.md`**: the plan as phases with checkboxes, top to bottom. The first unticked box is always the next action. A box is ticked in the commit that finishes it. No status block that every session rewrites.
+- **`setup.md`**: the session routine (below), the repository facts, "Rules that are easy to break", "Which source wins" (on what to build: brief, then decisions, then definition of done, then `SPECS.md`, then checklists; on what exists: git and the files themselves; when two disagree, correct the lower one and never change the brief), "Where things go" (a table: each kind of fact and its one home), tools, and a dated "Gotchas and preferences" list.
+- **`work/`** and **`log/`**, each with a README giving its rules and format:
+    - A work file is named for its branch (every character other than a letter, digit, `.`, `_` or `-` becomes `-`). Its first line is `# <goal in plain words>`, then: branch and PR, State, Next action, Tried and ruled out, Waiting on [[REVIEWER]], Last verified (command, result, UTC date). About 300 words. Only its own branch edits it.
+    - A log entry is named `YYYY-MM-DD-HHMM-<slug>.md` in UTC, with: date and who, PR and branch, Input, Changed, Verified, Open. Never edited once merged. Nothing keeps a list of entries, so parallel branches never conflict on a shared table.
+- **`_templates/context-note.md`**: front matter (title, topic, sources, updated, status) and Summary, Details, Open questions, Related.
+- **`check.py`**: a script needing only Python 3 and git that changes nothing and exits 1 on any failure. It checks: (1) no file matching [[IMPLEMENTATION FILES]] exists in the working tree or in history unless `SPECS.md` was first committed alone, earlier; (2) every relative Markdown link in `context/` and every `@` import in the root agent files resolves; (3) every file in `context/` appears in the README index; (4) every definition-of-done ID mentioned anywhere is defined exactly once and is covered by some deliverable checklist; (5) every question number mentioned has a row in `open-questions.md`; (6) log and work file names follow their rules, and no work file survives on the default branch; (7) nothing is committed on a local default branch that is not on the remote. It also lists every unmerged remote branch with the goal line of its work file, so a new session sees work in flight. Add a short test for the commit-order check.
+- **Root `AGENTS.md` and `CLAUDE.md`**: short pointers, no project facts. They say "read these two files in full first", import `context/README.md` and `context/todo.md` (each `@context/...` line alone on its line, no backticks), and restate the rules that cannot wait: spec before code, never commit to the default branch, run `python3 context/check.py` at start and before every push, and claim and close work with work files and log entries.
+- If the repository has CI, run `check.py` and [[TEST COMMAND]] on every pull request.
+
+**Session routine** (write it into `setup.md` and follow it yourself from now on):
+
+1. Fetch, then work on a branch cut from the current remote default branch, or continue an unmerged branch that covers your task.
+2. Read the "Start here" list.
+3. Run `python3 context/check.py` and read all of it. If an unmerged branch covers the same work, read its work file and tell [[REVIEWER]] before starting. Fix any failure you did not cause; if the failure is the spec-before-code rule, stop and tell [[REVIEWER]].
+4. Claim: in your branch's first commit, add its work file and push.
+5. While working, record each fact in its home in the turn you learn it, keep the work file current, and push unfinished work.
+6. Before stopping, if unfinished: update the work file and push. If ready to merge: merge the remote default branch in, tick finished boxes in `todo.md`, and in one closing commit delete the work file and add a log entry. Run `check.py`, push, and open or update the pull request saying what it changes and what is left.
+
+**GATE 1.** Open one pull request with `context/` and the root pointer files. In the pull request and in your reply to [[REVIEWER]], list every open question with its proposed default and ask them to answer or accept the defaults. Do not write `SPECS.md` until this pull request is merged, unless [[REVIEWER]] says to go ahead on the defaults. When answers come, record them in `decisions/`, move each question to Answered, and fold any changed requirement into the definition of done first.
+
+## Phase 3: Write SPECS.md
+
+Write `SPECS.md` at the repository root. Its quality bar: a coding agent given only this file could build the whole deliverable without asking a single question. Follow this outline, and map every definition-of-done item to a section of it:
+
+1. Product description: what it is, who uses it, what this deliverable is for.
+2. Tech stack and constraints, exact (versions, URLs, banned tools).
+3. Decisions and assumptions: every answered question and every accepted default, numbered (A1, A2 ...) with its source.
+4. Visual or interface system, if any: colors, type, spacing, states, both themes if there are two.
+5. One section per feature area, each with numbered specs. Each spec names a component, lists its contents, and defines its behavior.
+6. Component inventory: purpose, anatomy, states, where used.
+7. Interaction rules: exactly how each interactive pattern opens, closes, animates, and persists.
+8. Accessibility rules, from the reusable rules group in the definition of done.
+9. Data: the complete example or hardcoded dataset written out, plus derived values and formats, satisfying every rule in `domain.md`.
+10. Acceptance criteria: a numbered list of verifiable conditions, at least one per interactive behavior and one per evaluation point in the brief.
+11. Out of scope.
+
+Then:
+
+- Cross-check the data against `domain.md` and every derived number by hand.
+- **Cold-read test:** give `SPECS.md` alone to a fresh agent and ask it to list every question it would need answered to build from it. Fix the spec until the list is empty. Record the result in your log entry.
+- Commit `SPECS.md` **alone**: that commit touches no other file. Put it in its own pull request holding only that commit, so it stays alone however the pull request is merged (tell [[REVIEWER]] not to squash it together with anything else). Ticking boxes and the log entry go in a separate, later pull request.
+
+**GATE 2.** Stop and ask [[REVIEWER]] to merge the `SPECS.md` pull request. Create no file matching [[IMPLEMENTATION FILES]] until it is on the default branch and `check.py` passes on a fresh fetch.
+
+## Phase 4: Build, bound to the spec
+
+- Cut every build branch from the default branch after the `SPECS.md` merge.
+- Build in the order the deliverable checklist gives: shared foundation first, then feature areas, then cross-cutting passes (responsive, accessibility), then the final review.
+- **The spec leads.** If the build needs something the spec does not say, or must differ from it, change `SPECS.md` first in a commit of its own, then build. Never let the build and the spec drift.
+- Write tests from the spec and the acceptance criteria before the code, and watch them fail for the expected reason before making them pass. Expected values come from the spec or a hand calculation, never from running the code. Never weaken, skip or delete an existing test to get green; if a test looks wrong, stop and tell [[REVIEWER]].
+- Give each feature area its own marked region in the code so parallel branches do not conflict, and record those conventions, plus any idea ruled out for good, in `setup.md`.
+- Each pull request says which spec sections and definition-of-done IDs it covers and how you verified them.
+- A design tool or mockup is guidance only. Record where it diverges from the definition of done, adopt what fits through a spec change, and reject the rest in writing.
+
+## Phase 5: Final review and handoff
+
+- Run the final review checklist against every definition-of-done item, in every target environment from [[TECH CONSTRAINTS]].
+- Fix what fails and re-run only the failing checks.
+- Tick the remaining boxes, close your work file with a log entry, and tell [[REVIEWER]] the work is ready for review, with the pull request links.
+
+## How to report to [[REVIEWER]]
+
+Lead with the outcome or the question. Name each open question with its proposed default. Back every "done" with the command you ran and its result, and say what you did not run.
+</script>
+<script>
+{
+const F=[
+ {k:'PROJECT NAME',t:'Project name',d:'The product or assignment name.',ex:'Acme Billing Console'},
+ {k:'SUBJECT MATTER',t:'What you are building',d:'One or two sentences on what it is and who uses it.',ex:'An internal admin panel where support staff look up customers, change subscription plans and issue refunds.',m:1},
+ {k:'REPO',t:'Repository',d:'GitHub owner/name, and the default branch.',ex:'acme/billing-console, default branch main'},
+ {k:'REVIEWER',t:'Reviewer',d:'Who answers questions and merges pull requests.',ex:'mae'},
+ {k:'BRIEF SOURCES',t:'Brief sources',d:'Every input and where it is: files, links, screenshots, messages.',ex:'brief.pdf and rubric.png attached to this message; the client email pasted below.',m:1},
+ {k:'GRADED RULES',t:'Hard rules',d:'Process rules from a client, grader or team, word for word.',ex:'SPECS.md must be committed on its own before any code; reviewers read the git history.',m:1},
+ {k:'TECH CONSTRAINTS',t:'Technical constraints',d:'Stack, banned tools, target devices.',ex:'HTML, Tailwind via CDN and vanilla JS only; no backend; hardcoded data; desktop and tablet.',m:1},
+ {k:'IMPLEMENTATION FILES',t:'Implementation files',d:'Glob of files that may not exist before SPECS.md merges.',ex:'*.html, *.js, src/**'},
+ {k:'DELIVERABLES',t:'Deliverables, in order',d:'Each output the project must hand over.',ex:'1. SPECS.md  2. a visual proposal from a design tool  3. the working prototype',m:1},
+ {k:'PAST BUILD RULES',t:'Rules from past builds',d:'Repos or files whose rules carry over (accessibility, style).',ex:'acme/old-dashboard: .agents/rules/accessibility.md',m:1},
+ {k:'TEST COMMAND',t:'Test command',d:'How tests run, or "none yet".',ex:'node --test'}
+];
+const OLDKEY='kickoff-prompt-v1',ACTIVE='kickoff-prompt-active';
+const tpl=document.getElementById('tpl').textContent.replace(/^\n/,'');
+const $=id=>document.getElementById(id);
+const form=$('form'),pre=$('pre'),st=$('status'),pick=$('pick'),dname=$('dname'),sync=$('sync');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+form.innerHTML=F.map((f,i)=>{const id='f'+i;const ctl=f.m?`<textarea id="${id}" data-k="${esc(f.k)}" rows="3"></textarea>`:`<input id="${id}" data-k="${esc(f.k)}" type="text">`;
+ return `<div class="f" id="w${i}"><label for="${id}"><span class="num">${i+1}</span>${esc(f.t)}<span class="k">[[${esc(f.k)}]]</span></label><p>${esc(f.d)}</p>${ctl}<div class="ex">e.g. ${esc(f.ex)}<button type="button" data-i="${i}">Use</button></div></div>`}).join('');
+
+/* state: drafts = {id:{name,vals,updated}}, cur = active id */
+let drafts={},cur=null,db=null,mode='local',ready=false;
+const newId=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>{const d=new Date();return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const vals=()=>(drafts[cur]&&drafts[cur].vals)||{};
+const filled=()=>{const o={},v=vals();F.forEach(f=>{const x=String(v[f.k]||'').trim();if(x)o[f.k]=x});return o};
+const build=()=>{const o=filled();return tpl.replace(/\[\[([A-Z ]+)\]\]/g,(m,k)=>o[k]!==undefined?o[k]:m)};
+
+const render=()=>{
+ const o=filled(),n=Object.keys(o).length;
+ $('cnt').textContent=n+' / '+F.length;
+ $('fill').style.width=(n/F.length*100)+'%';
+ F.forEach((f,i)=>$('w'+i).classList.toggle('done',!!o[f.k]));
+ pre.textContent='';
+ const re=/\[\[([A-Z ]+)\]\]/g;let last=0,m;
+ while((m=re.exec(tpl))){pre.append(tpl.slice(last,m.index));const s=document.createElement('span');
+  if(o[m[1]]!==undefined){s.className='v';s.textContent=o[m[1]]}else{s.className='ph';s.textContent=m[0]}
+  pre.append(s);last=re.lastIndex}
+ pre.append(tpl.slice(last));
+ const miss=F.length-n;st.className='status'+(miss?' warn':'');
+ st.textContent=miss?miss+' field'+(miss>1?'s':'')+' still empty. Unfilled placeholders stay in the prompt for the agent to ask about.':'All fields filled. Ready to copy.';
+};
+const fillInputs=(force)=>{const v=vals();F.forEach((f,i)=>{const el=$('f'+i);if(!force&&el===document.activeElement)return;const x=v[f.k]||'';if(el.value!==x)el.value=x});
+ const nm=(drafts[cur]&&drafts[cur].name)||'';if(force||dname!==document.activeElement)dname.value=nm};
+const renderPick=()=>{const ids=Object.keys(drafts).sort((a,b)=>(drafts[b].updated||0)-(drafts[a].updated||0));
+ pick.textContent='';ids.forEach(id=>{const o=document.createElement('option');o.value=id;o.textContent=drafts[id].name||'Untitled';if(id===cur)o.selected=true;pick.append(o)});
+ $('del').disabled=ids.length<2&&!!cur&&!Object.keys(drafts[cur].vals||{}).length};
+const setSync=t=>{sync.textContent=t};
+
+/* saving: one write at a time per draft, debounced */
+const timers={},busy={},again={},dirty={};
+const persist=id=>{
+ if(mode==='local'){lsSet('kickoff-prompt-drafts',JSON.stringify(drafts));setSync('Saved in this browser only. Storage with the page is not available in this view.');return}
+ if(busy[id]){again[id]=true;return}
+ busy[id]=true;dirty[id]=false;setSync('Saving…');
+ const d=drafts[id];
+ db.doc('drafts/'+id).set({name:d.name||'Untitled',vals:Object.assign({},d.vals),updated:d.updated||Date.now()})
+  .then(()=>setSync('Saved with this page. Claude can read and fill these drafts when you ask.'))
+  .catch(e=>setSync('Could not save: '+((e&&e.message)||'unknown error')+'. Your text is still on screen; keep typing to retry.'))
+  .finally(()=>{busy[id]=false;if(again[id]){again[id]=false;persist(id)}});
+};
+const queue=id=>{dirty[id]=true;clearTimeout(timers[id]);timers[id]=setTimeout(()=>persist(id),600)};
+const touch=()=>{if(!cur)return;drafts[cur].updated=Date.now();queue(cur)};
+const select=id=>{cur=id;lsSet(ACTIVE,id);fillInputs(true);renderPick();render()};
+const create=(name,v)=>{if(!ready)return;const id=newId();drafts[id]={name,vals:Object.assign({},v||{}),updated:Date.now()};persist(id);select(id)};
+
+form.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k||!cur)return;drafts[cur].vals=Object.assign({},vals(),{[k]:e.target.value});if(k==='PROJECT NAME'&&/^(New prompt|My first prompt)/.test(drafts[cur].name||'')&&e.target.value.trim()){drafts[cur].name=e.target.value.trim();dname.value=drafts[cur].name;renderPick()}touch();render()});
+form.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b||!cur)return;const f=F[+b.dataset.i];drafts[cur].vals=Object.assign({},vals(),{[f.k]:f.ex});touch();fillInputs(true);render()});
+dname.addEventListener('input',()=>{if(!cur)return;drafts[cur].name=dname.value;touch();renderPick()});
+pick.addEventListener('change',()=>select(pick.value));
+$('new').addEventListener('click',()=>create('New prompt, '+today(),{}));
+$('dup').addEventListener('click',()=>{if(cur)create((drafts[cur].name||'Untitled')+' (copy)',vals())});
+let armed=0;
+$('del').addEventListener('click',()=>{const b=$('del');if(!cur)return;
+ if(Date.now()-armed>4000){armed=Date.now();b.textContent='Click again to delete';b.classList.add('danger');setTimeout(()=>{b.textContent='Delete';b.classList.remove('danger')},4000);return}
+ armed=0;b.textContent='Delete';b.classList.remove('danger');const id=cur;delete drafts[id];
+ if(mode==='db')db.doc('drafts/'+id).delete().catch(()=>setSync('Could not delete that draft.'));else persist(id);
+ const rest=Object.keys(drafts).sort((a,c)=>(drafts[c].updated||0)-(drafts[a].updated||0));
+ if(rest.length)select(rest[0]);else create('New prompt, '+today(),{})});
+$('ex').addEventListener('click',()=>{if(!cur)return;const v={};F.forEach(f=>v[f.k]=f.ex);drafts[cur].vals=v;touch();fillInputs(true);render()});
+$('clr').addEventListener('click',()=>{if(!cur)return;drafts[cur].vals={};touch();fillInputs(true);render()});
+
+const flash=t=>{st.className='status';st.textContent=t;setTimeout(render,2500)};
+const slug=()=>{const p=((drafts[cur]&&drafts[cur].name)||filled()['PROJECT NAME']||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return 'kickoff-prompt'+(p?'-'+p:'')+'.md'};
+$('copy').addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(build());flash('Copied. Paste it as the first message of a new session.')}
+ catch(e){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);flash('Copy was blocked here. The prompt is selected: press Ctrl+C or Cmd+C.')}
+});
+const dl=$('dl');let downloads=null;
+dl.addEventListener('click',async()=>{if(!downloads)return;
+ try{await downloads.save({filename:slug(),data:new Blob([build()],{type:'text/markdown'})});flash('Saved '+slug()+'.')}
+ catch(e){flash(e&&e.code==='declined'?'Download cancelled.':'The download did not go through. Use Copy instead.')}
+});
+
+/* old single-form entries from the first version of this page */
+const legacy=()=>{try{const v=JSON.parse(lsGet(OLDKEY)||'{}');return v&&Object.keys(v).some(k=>String(v[k]||'').trim())?v:null}catch(e){return null}};
+
+const startLocal=()=>{if(ready)return;mode='local';ready=true;
+ try{drafts=JSON.parse(lsGet('kickoff-prompt-drafts')||'{}')||{}}catch(e){drafts={}}
+ if(!Object.keys(drafts).length){const id=newId();drafts[id]={name:'My first prompt',vals:legacy()||{},updated:Date.now()}}
+ const a=lsGet(ACTIVE);select(drafts[a]?a:Object.keys(drafts)[0]);
+ setSync('Saved in this browser only. Storage with the page is not available in this view.')};
+
+const startDb=d=>{db=d;mode='db';let first=true;
+ const to=setTimeout(()=>{if(!ready){setSync('Saved drafts are slow to load. Still trying…')}},10000);
+ db.collection('drafts').onSnapshot(snap=>{
+  const remote={};snap.docs.forEach(x=>{const v=x.data()||{};remote[x.id]={name:String(v.name||'Untitled'),vals:Object.assign({},v.vals||{}),updated:+v.updated||0}});
+  if(!ready){
+   if(!snap.docs.length&&snap.metadata&&snap.metadata.fromCache)return;
+   clearTimeout(to);ready=true;drafts=remote;
+   if(!Object.keys(drafts).length){const id=newId();drafts[id]={name:legacy()?'My first prompt':'New prompt, '+today(),vals:legacy()||{},updated:Date.now()};persist(id)}
+   const a=lsGet(ACTIVE);select(drafts[a]?a:Object.keys(drafts).sort((x,y)=>drafts[y].updated-drafts[x].updated)[0]);
+   setSync('Saved with this page. Claude can read and fill these drafts when you ask.');return}
+  /* later changes: from another device or from Claude */
+  Object.keys(remote).forEach(id=>{const pending=busy[id]||dirty[id];if(!drafts[id]||(!pending&&remote[id].updated>=(drafts[id].updated||0)))drafts[id]=remote[id]});
+  Object.keys(drafts).forEach(id=>{if(!remote[id]&&!busy[id]&&!snap.metadata.fromCache&&id!==cur)delete drafts[id]});
+  if(!drafts[cur]){const r=Object.keys(drafts);if(r.length)select(r[0]);return}
+  fillInputs(false);renderPick();render();
+ },e=>{clearTimeout(to);if(!ready)startLocal()});
+};
+
+render();
+if(window.claude&&window.claude.use){
+ window.claude.use('downloads').then(d=>{downloads=d;if(d)dl.hidden=false}).catch(()=>{});
+ window.claude.use('db').then(d=>d?startDb(d):startLocal()).catch(startLocal);
+}else startLocal();
+}
+</script>
+</body>
+</html>
