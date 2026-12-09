@@ -1,4 +1,4 @@
-# Kickoff prompt
+# Spec kickoff prompt
 
 A one-shot prompt that starts a new project with an AI coding agent. The agent gathers the brief, builds a rule book in `context/`, writes and lands `SPECS.md` on its own, and only then builds to the spec. It stops at two gates for review: the rule-book pull request, and the `SPECS.md` pull request.
 
