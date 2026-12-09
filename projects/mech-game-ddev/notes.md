@@ -1,6 +1,6 @@
 # Mech Game Dev: notes for the kickoff
 
-Status: **fields settled with Mae's answers (two rounds), prompt ready, not run yet.**
+Status: **fields settled and confirmed by Mae, prompt ready, not run yet.** The one thing still undefined is "average hardware", which the kickoff asks about at Gate 1.
 
 Template changes are tracked apart from this folder: they live in `prompt.md`, `fields.md` and `lessons/`, and reach `main` through their own pull request. This folder holds only what is specific to Mech Game Dev.
 
@@ -38,9 +38,9 @@ Mae's goal: overhaul the old code into a new implementation, perhaps from the gr
 | 6. A defined first milestone | Given: a 2-player online match with accurate state-sync and six numbered points | Template: the field and the stop. Here: FIRST MILESTONE, in her words |
 | 7. Wireframes before the spec freezes | "Include rough wireframes as part of the design" | Template: wireframes in the design pull request. Here: deliverable 2 notes the order |
 
-Choices made while folding these in, for Mae to confirm or change:
+Choices made while folding these in. Mae approved all four on 2026-12-09:
 
-- **TECH CONSTRAINTS** says the first milestone delivers 2 players and the architecture must reach 8 without another rewrite. She gave "2 to 8 players" and a 2-player milestone; the link between them is an inference.
+- **TECH CONSTRAINTS** says the first milestone delivers 2 players and the architecture must reach 8 without another rewrite. She gave "2 to 8 players" and a 2-player milestone; the link between them was an inference, now confirmed.
 - **IMPLEMENTATION FILES** grew from `src/**` to `src/**, **/*.rs, Cargo.toml, Cargo.lock, build.rs`, so a rewrite cannot start early under a new folder name. `spikes/` is exempt.
 - **Milestone point 6** ("any other proposals...") is written as: the agent proposes sections from the legacy audit and Mae decides which ones join.
 - Mechabellum material goes in a reference note, not in `context/brief.md`, because the brief is "law" and a reference is not.

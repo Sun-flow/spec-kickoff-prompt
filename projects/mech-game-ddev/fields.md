@@ -1,6 +1,6 @@
 # Mech Game Dev: kickoff fields
 
-The values for the Mech Game Dev kickoff. Each one is Mae's own wording or her answer to a question; [notes.md](notes.md) records where each came from. After any change, run `python3 fill.py projects/mech-game-ddev` to rebuild [kickoff-prompt.md](kickoff-prompt.md), and copy the change to the "Mech Game Dev" draft on the live page.
+The values for the Mech Game Dev kickoff. Each one is Mae's own wording or her answer to a question; [notes.md](notes.md) records where each came from and what she confirmed. After any change, run `python3 fill.py projects/mech-game-ddev` to rebuild [kickoff-prompt.md](kickoff-prompt.md), and copy the change to the "Mech Game Dev" draft on the live page.
 
 ## PROJECT NAME
 Mech Game Dev

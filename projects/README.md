@@ -17,4 +17,4 @@ One folder per project that uses the kickoff prompt.
 
 | Project | Repo | Status |
 | --- | --- | --- |
-| [Mech Game Dev](mech-game-ddev/notes.md) | Sun-flow/mech-game-ddev | Fields settled, prompt ready, not run |
+| [Mech Game Dev](mech-game-ddev/notes.md) | Sun-flow/mech-game-ddev | Fields confirmed, prompt ready, not run |
