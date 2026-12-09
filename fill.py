@@ -3,7 +3,9 @@
 
     python3 fill.py projects/<name>     writes projects/<name>/kickoff-prompt.md
     python3 fill.py --check             checks that prompt.md, fields.md, the page's
-                                        form and every project agree on the field list
+                                        form and every project agree on the field list,
+                                        and that the page shows the field guide's hints
+                                        and examples
 
 A project's values live in projects/<name>/fields.md, one "## FIELD NAME" heading
 per placeholder, with the value as everything under the heading. Write "none" for a
@@ -36,16 +38,36 @@ def fill(template, values):
     return PLACEHOLDER.sub(lambda m: values.get(m.group(1)) or m.group(0), template)
 
 
+JS_STRING = r"'((?:[^'\\]|\\.)*)'"
+PAGE_FIELD = re.compile(r"\{k:'([A-Z ]+)',t:" + JS_STRING + ",d:" + JS_STRING + ",ex:" + JS_STRING)
+EXAMPLE = re.compile(r"^Example:[ \t]*\n?(.*?)(?:\n\s*\n|\Z)", re.S | re.M)
+
+
+def unescape_js(text):
+    return re.sub(r"\\(.)", lambda m: "\n" if m.group(1) == "n" else m.group(1), text)
+
+
 def page_fields():
+    """Map each field of the page's F list to its (hint, example)."""
     page = (ROOT / "page-template.html").read_text(encoding="utf-8")
-    return re.findall(r"\{k:'([A-Z ]+)'", page)
+    return {k: (unescape_js(d), unescape_js(ex)) for k, _title, d, ex in PAGE_FIELD.findall(page)}
+
+
+def guide_fields():
+    """Map each field of the field guide to its (hint, example)."""
+    out = {}
+    for name, body in read_values(ROOT / "fields.md").items():
+        example = EXAMPLE.search(body)
+        out[name] = (body.split("\n")[0].strip(), example.group(1).strip() if example else "")
+    return out
 
 
 def check():
     names = template_fields((ROOT / "prompt.md").read_text(encoding="utf-8"))
     want = set(names)
     problems = []
-    sources = {"fields.md": set(read_values(ROOT / "fields.md")), "page-template.html F list": set(page_fields())}
+    guide, page = guide_fields(), page_fields()
+    sources = {"fields.md": set(guide), "page-template.html F list": set(page)}
     for proj in sorted((ROOT / "projects").glob("*/fields.md")):
         sources[str(proj.relative_to(ROOT))] = set(read_values(proj))
     for where, got in sources.items():
@@ -53,6 +75,19 @@ def check():
             problems.append(f"{where}: no entry for [[{k}]]")
         for k in sorted(got - want):
             problems.append(f"{where}: [[{k}]] is not a placeholder in prompt.md")
+    for k in sorted(set(guide) & set(page)):
+        for what, in_guide, on_page in zip(("hint", "example"), guide[k], page[k]):
+            if in_guide != on_page:
+                problems.append(f"[[{k}]]: the {what} in fields.md and in page-template.html differ")
+    built = (ROOT / "page-template.html").read_text(encoding="utf-8").replace("@@PROMPT@@", "\n" + (ROOT / "prompt.md").read_text(encoding="utf-8"))
+    if built != (ROOT / "index.html").read_text(encoding="utf-8"):
+        problems.append("index.html is out of date: run python3 build.py")
+    for proj in sorted((ROOT / "projects").glob("*/fields.md")):
+        values = read_values(proj)
+        template = (ROOT / "prompt.md").read_text(encoding="utf-8")
+        out = proj.with_name("kickoff-prompt.md")
+        if not out.exists() or out.read_text(encoding="utf-8") != fill(template, values):
+            problems.append(f"{out.relative_to(ROOT)} is out of date: run python3 fill.py {proj.parent.relative_to(ROOT)}")
     for p in problems:
         print("FAIL", p)
     print(f"{len(names)} placeholders, {len(sources)} field lists checked, {len(problems)} problems")

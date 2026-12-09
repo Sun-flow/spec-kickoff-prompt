@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Project Kickoff Prompt</title>
-<meta name="claude:search" content="A fill-in prompt builder for starting a new software project with an AI coding agent. Fill in the project name, repository, brief sources and constraints, and the page assembles a one-shot prompt that runs a brief, rule book, SPECS.md and build pipeline. Several drafts are saved with the page and can be switched, duplicated or reset. Copy the result or download it as a Markdown file. Looks like a green work order beside a live preview of the prompt.">
+<meta name="claude:search" content="A fill-in prompt builder for starting a new software project with an AI coding agent. Fill in the project name, repository, brief sources and constraints, and the page assembles a one-shot prompt that runs a brief, rule book, design review, SPECS.md and build pipeline. Several drafts are saved with the page and can be switched, duplicated or reset. Copy the result or download it as a Markdown file. Looks like a green work order beside a live preview of the prompt.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -81,10 +81,10 @@ button:disabled{opacity:.5;cursor:default}
 <header class="top"><div class="in">
   <div>
     <h1>Project kickoff prompt</h1>
-    <p class="lede">Fill in the eleven fields and take the finished prompt to a fresh agent session in the new repo. It plans and builds the project the same way every time, and stops twice for your review.</p>
-    <div class="pipe"><span><b>1</b> Gather the brief</span><span><b>2</b> Rule book</span><span><b>3</b> SPECS.md</span><span><b>4</b> Build to spec</span><span><b>5</b> Final review</span></div>
+    <p class="lede">Fill in the fields and take the finished prompt to a fresh agent session in the target repo. It plans and builds the project the same way every time, and stops three times for your review.</p>
+    <div class="pipe"><span><b>1</b> Gather the brief</span><span><b>2</b> Rule book</span><span><b>3</b> Design with you</span><span><b>4</b> SPECS.md</span><span><b>5</b> Build to spec</span><span><b>6</b> Final review</span></div>
   </div>
-  <div class="meter"><div class="n" id="cnt">0 / 11</div><div class="l">fields filled</div><div class="bar"><i id="fill"></i></div></div>
+  <div class="meter"><div class="n" id="cnt">0 / 14</div><div class="l">fields filled</div><div class="bar"><i id="fill"></i></div></div>
 </div></header>
 
 <section class="drafts" aria-label="Saved drafts">
@@ -111,7 +111,7 @@ button:disabled{opacity:.5;cursor:default}
 <section class="how" aria-label="How to use it">
   <div><h3>Paste it into a session</h3><p>Open a new agent session on the target repo and paste the prompt as the first message. Attach or link the brief files it names.</p></div>
   <div><h3>Or keep it in the repo</h3><p>Download the .md and commit it as <code>docs/kickoff-prompt.md</code>, then start a session with "Follow docs/kickoff-prompt.md".</p></div>
-  <div><h3>Two stops for you</h3><p>Gate 1 is the rule-book PR with open questions and proposed defaults. Gate 2 is the SPECS.md PR, which must merge before any code.</p></div>
+  <div><h3>Three stops for you</h3><p>Gate 1 is the rule-book PR: open questions with proposed defaults, and an audit of any code already in the repo. Gate 2 is the design PR: options for each system, test results and rough wireframes, and it waits for your own choices. Gate 3 is the SPECS.md PR, which must merge before any code.</p></div>
   <div><h3>Drafts are kept</h3><p>Every draft saves with this page as you type, so it follows you between devices and Claude can read or fill it when you ask. "New prompt" starts a blank one and keeps the old one in the Draft list. Write "none" for a field that does not apply.</p>
     <div class="foot"><button type="button" id="ex">Fill all with examples</button><button type="button" id="clr">Clear this draft</button></div></div>
 </section>
@@ -125,12 +125,15 @@ const F=[
  {k:'REPO',t:'Repository',d:'GitHub owner/name, and the default branch.',ex:'acme/billing-console, default branch main'},
  {k:'REVIEWER',t:'Reviewer',d:'Who answers questions and merges pull requests.',ex:'mae'},
  {k:'BRIEF SOURCES',t:'Brief sources',d:'Every input and where it is: files, links, screenshots, messages.',ex:'brief.pdf and rubric.png attached to this message; the client email pasted below.',m:1},
+ {k:'EXISTING CODE',t:'Existing code',d:'What is already in the repo and the plan for it, or "none".',ex:'A working prototype in src/ and notes in docs/. Rewrite it from the ground up, keeping its behaviour unless decided otherwise. The old code stays untouched until SPECS.md merges.',m:1},
  {k:'GRADED RULES',t:'Hard rules',d:'Process rules from a client, grader or team, word for word.',ex:'SPECS.md must be committed on its own before any code; reviewers read the git history.',m:1},
  {k:'TECH CONSTRAINTS',t:'Technical constraints',d:'Stack, banned tools, target devices.',ex:'HTML, Tailwind via CDN and vanilla JS only; no backend; hardcoded data; desktop and tablet.',m:1},
  {k:'IMPLEMENTATION FILES',t:'Implementation files',d:'Glob of files that may not be created, changed or deleted before SPECS.md merges.',ex:'*.html, *.js, src/**'},
  {k:'DELIVERABLES',t:'Deliverables, in order',d:'Each output the project must hand over.',ex:'1. SPECS.md  2. a visual proposal from a design tool  3. the working prototype',m:1},
+ {k:'FIRST MILESTONE',t:'First milestone',d:'The smallest slice the first build must deliver. The rest waits.',ex:'Log in, look up a customer and change their plan, end to end. Refunds and reports wait for later.',m:1},
+ {k:'SPEC OUTLINE',t:'Spec outline',d:'The numbered outline SPECS.md must follow.',ex:'1. Product description: what it is, who uses it, what this deliverable is for.\n2. Tech stack and constraints, exact (versions, URLs, banned tools).\n3. Decisions and assumptions: every answered question, design choice and accepted default, numbered (A1, A2 ...) with its source.\n4. Visual or interface system, if any: colors, type, spacing, states, both themes if there are two.\n5. One section per feature area, each with numbered specs. Each spec names a component, lists its contents, and defines its behavior.\n6. Component inventory: purpose, anatomy, states, where used.\n7. Interaction rules: exactly how each interactive pattern opens, closes, animates, and persists.\n8. Accessibility rules, from the reusable rules group in the definition of done.\n9. Data: the complete example or hardcoded dataset written out, plus derived values and formats, satisfying every rule in `domain.md`.\n10. Acceptance criteria: a numbered list of verifiable conditions, at least one per interactive behavior and one per evaluation point in the brief.\n11. Milestones and out of scope.',exl:'the standard outline for an app with a user interface (11 sections)',m:1},
  {k:'PAST BUILD RULES',t:'Rules from past builds',d:'Repos or files whose rules carry over (accessibility, style).',ex:'acme/old-dashboard: .agents/rules/accessibility.md',m:1},
- {k:'TEST COMMAND',t:'Test command',d:'How tests run, or "none yet".',ex:'node --test'}
+ {k:'TEST COMMAND',t:'Test command',d:'How tests run, or "none yet".',ex:'node --test',m:1}
 ];
 const OLDKEY='kickoff-prompt-v1',ACTIVE='kickoff-prompt-active';
 const tpl=document.getElementById('tpl').textContent.replace(/^\n/,'');
@@ -138,7 +141,7 @@ const $=id=>document.getElementById(id);
 const form=$('form'),pre=$('pre'),st=$('status'),pick=$('pick'),dname=$('dname'),sync=$('sync');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 form.innerHTML=F.map((f,i)=>{const id='f'+i;const ctl=f.m?`<textarea id="${id}" data-k="${esc(f.k)}" rows="3"></textarea>`:`<input id="${id}" data-k="${esc(f.k)}" type="text">`;
- return `<div class="f" id="w${i}"><label for="${id}"><span class="num">${i+1}</span>${esc(f.t)}<span class="k">[[${esc(f.k)}]]</span></label><p>${esc(f.d)}</p>${ctl}<div class="ex">e.g. ${esc(f.ex)}<button type="button" data-i="${i}">Use</button></div></div>`}).join('');
+ return `<div class="f" id="w${i}"><label for="${id}"><span class="num">${i+1}</span>${esc(f.t)}<span class="k">[[${esc(f.k)}]]</span></label><p>${esc(f.d)}</p>${ctl}<div class="ex">e.g. ${esc(f.exl||f.ex)}<button type="button" data-i="${i}">Use</button></div></div>`}).join('');
 
 /* state: drafts = {id:{name,vals,updated}}, cur = active id */
 let drafts={},cur=null,db=null,mode='local',ready=false;
