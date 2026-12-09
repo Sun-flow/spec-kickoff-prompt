@@ -48,11 +48,11 @@ Example: HTML, Tailwind via CDN and vanilla JS only; no backend; hardcoded data;
 Check before kickoff: if the repo already has code, say which parts of its stack are kept and which are open to change.
 
 ## IMPLEMENTATION FILES
-Glob of files that may not exist before SPECS.md merges.
+Glob of files that may not be created, changed or deleted before SPECS.md merges.
 
 Example: *.html, *.js, src/**
 
-Check before kickoff: rule 3 of the prompt and `check.py` treat any matching file in the tree or in history as a violation. If the repo already has matching files, say what happens to them (removed first, moved, or a new path for the rewrite).
+Matching files that already exist at kickoff may stay; rule 3 and `check.py` only look at commits after the kickoff's baseline commit. If the repo already has code, say in the field what happens to it once the spec merges (rewritten in place, removed, or kept).
 
 ## DELIVERABLES
 Each output the project must hand over.

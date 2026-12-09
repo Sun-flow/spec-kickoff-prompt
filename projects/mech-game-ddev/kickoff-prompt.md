@@ -1,25 +1,29 @@
 # Project kickoff: brief → rule book → SPECS.md → build
 
-You are starting **Mech Game Dev** in the repository **https://github.com/Sun-flow/mech-game-ddev**.
+You are starting **Mech Game Dev** in the repository **Sun-flow/mech-game-ddev, default branch main. The repo is public.**.
 
 What we are building: We are an indie team building the skeleton of a Mechabellum-like auto-battler RTS with turn-based planning and auto-fighting combats. Supports multiplayer, aesthetic customizations, seamless state-sync in-game, solid dev-suite tools and test-environment. Written in Rust. Our users are video game players, who would like to engage in competitive online strategy games.
 
 Your reviewer is **Mae**. Only they answer open questions, approve exceptions, and merge pull requests.
 
-Inputs (the brief): Mechabellum Game files: C:\Program Files (x86)\Steam\steamapps\common\Mechabellum
+Inputs (the brief): 1. The Mechabellum game files on Mae's Windows PC: C:\Program Files (x86)\Steam\steamapps\common\Mechabellum. A cloud session cannot reach this path. Read it through a remote session on Mae's machine (Remote Control or folder access, which Mae approves). Transcribe what you learn (units, mechanics, phases, screens, numbers) into `context/brief.md`, citing the file each fact came from. Never commit the game's own files, assets or extracted data: they are someone else's copyrighted work and this repo is public.
+2. The existing repo, as reference only (where it disagrees with the brief, the brief wins): `.claude/GUIDELINES.md` (architecture principles: canonical player IDs, sender-embedded IDs, determinism constraints), `balance/` (unit and tech numbers, matchup notes), `.claude/TASKS.md` backlog and `.claude/CHANGELOG.md` decisions and fixed desync bugs (for example canonical sort by unit ID, unit IDs sent with each build), `.claude/PLANNING.md` roadmap, and `docs/superpowers/specs/` (past designs). Carry the lessons into `domain.md` and the definition of done as rules for the rewrite.
+3. The existing agent setup in `.claude/` is superseded by `context/`. In the rule-book pull request: retire `TASKS.md`, `PLANNING.md`, `CHANGELOG.md`, `rules/session-hygiene.md` and the `handoff` and `update-docs` skills (their content moves into `context/`, and work files and log entries replace the handoff routine); keep the `condense-repo` skill as a tool for later cleanup passes; and replace `.claude/CLAUDE.md` with the root pointer files, moving into `context/setup.md` only these of its rules: verify with the test command before saying done; re-read a file before editing it and check the edit applied; and when renaming anything, search separately for calls, type-level uses, string literals, `use`/`mod` lines and re-exports. Drop its "phased execution" and "sub-agent swarming" rules, which conflict with this prompt's phases and gates.
 
 Hard rules from the client, grader or team, verbatim: - Player outcomes should always be aligned -- the same winner should occur on all clients, for the same reasons, and be confirmable as aligned
 - There are likely to be 1000s of entities represented at once, so their pathing logic and all physics calculations must be written as efficiently and low-cost as possible
 - Do not expose personal information of the developer, playtesters, or users, to the public repository. Always anonymize any feedback or information gained.
 
-Technical constraints: - Rust
-- Windows/Linux application
-- Runs on average hardware
--
+Technical constraints: - Language: Rust.
+- Everything else is open. For every system (rendering, windowing and input, UI, networking and the netcode model, simulation structure, pathfinding, physics and collision, audio, serialization, logging, dev tools and test environment, build and packaging) research the options and propose two or three with a recommendation, as open questions before `SPECS.md`. The current stack (macroquad 0.4, matchbox_socket WebRTC peer-to-peer, deterministic lockstep at 60 FPS with state hashing and rollback-and-replay, serde + bincode, tokio, log + simplelog) is one option, not the default.
+- 2 to 8 players per match.
+- Low reliance on graphical rendering: simple visuals; the simulation and the netcode carry the game.
+- Windows and Linux desktop application.
+- Runs on average hardware.
 
 Deliverables, in order: 1. SPECS.md describing the planned base implementation of the game, a full rewrite of the existing codebase
-2. A visual proposal for each core screen of the game proposed in SPECS.md
-3. An overhauled prototype of the mech game, built off of SPEC.md
+2. A visual proposal for each core screen of the game proposed in SPECS.md, as a static mockup image per screen, committed under `design/`
+3. An overhauled prototype of the mech game, built off of SPECS.md, replacing the existing code in `src/` (which stays untouched until SPECS.md merges)
 
 Rules to reuse from past builds: Accessibility rule set shared by past builds (newest first; all public Sun-flow repos):
 - Sun-flow/AgentHub-Dashboard: context/definition-of-done.md items W1-W9 and context/decisions/2026-11-20-accessibility-from-past-builds.md (the most complete merge of the others, Dec 2026)
@@ -38,6 +42,7 @@ Translate the web- and TypeScript-specific parts to Rust: in Rust, "pure and imm
 
 Test command: cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 (cargo check for a fast type-check while working)
+The existing code is exempt until it is overhauled. On main at 9c2f526, `cargo test` passes (18 tests), but `cargo fmt --check` and clippy fail on the old code (6 clippy errors). Do not fix old files only to make these pass; every new or rewritten file must pass all three.
 
 Your job is to plan this project and then execute the plan, in the phases below, in order. Each phase depends on the one before it. Do as much as you can in this session, and stop at the two gates marked **GATE**.
 
@@ -45,14 +50,16 @@ Your job is to plan this project and then execute the plan, in the phases below,
 
 1. **The brief is law.** Where any other document, design, habit or idea disagrees with the brief, the brief wins. Only Mae can approve a departure from it, and each approved departure is listed at the top of the brief file.
 2. **Never commit to the default branch.** Every change, planning notes included, goes on a branch and reaches the default branch through a pull request that Mae merges. Never merge your own pull request.
-3. **Spec before code.** No file matching src/** may exist on any branch, even as a scratch file, until `SPECS.md` has been committed alone and that commit is on the default branch. Git history cannot be taken back.
+3. **Spec before code.** No file matching src/** may be created, changed or deleted on any branch, even as a scratch file, until `SPECS.md` has been committed alone and that commit is on the default branch. Matching files that already exist when this kickoff starts may stay as they are until then. Git history cannot be taken back.
 4. **Fetch first.** A cloud clone can start far behind the remote. Run `git fetch origin --prune` before reading anything, and cut branches from the current `origin/<default branch>`.
 5. **Write it down in the turn you learn it, and push.** The next session starts with no memory of this one and sees only what is on GitHub. Unpushed work is lost.
 6. **Never guess silently.** When the brief is unclear, record the question with a proposed default that stays within the brief, then keep working on that default.
 
 ## Phase 0: Orient
 
-- Fetch, read the repository as it stands, and read every input listed in Mechabellum Game files: C:\Program Files (x86)\Steam\steamapps\common\Mechabellum.
+- Fetch, read the repository as it stands, and read every input listed in 1. The Mechabellum game files on Mae's Windows PC: C:\Program Files (x86)\Steam\steamapps\common\Mechabellum. A cloud session cannot reach this path. Read it through a remote session on Mae's machine (Remote Control or folder access, which Mae approves). Transcribe what you learn (units, mechanics, phases, screens, numbers) into `context/brief.md`, citing the file each fact came from. Never commit the game's own files, assets or extracted data: they are someone else's copyrighted work and this repo is public.
+2. The existing repo, as reference only (where it disagrees with the brief, the brief wins): `.claude/GUIDELINES.md` (architecture principles: canonical player IDs, sender-embedded IDs, determinism constraints), `balance/` (unit and tech numbers, matchup notes), `.claude/TASKS.md` backlog and `.claude/CHANGELOG.md` decisions and fixed desync bugs (for example canonical sort by unit ID, unit IDs sent with each build), `.claude/PLANNING.md` roadmap, and `docs/superpowers/specs/` (past designs). Carry the lessons into `domain.md` and the definition of done as rules for the rewrite.
+3. The existing agent setup in `.claude/` is superseded by `context/`. In the rule-book pull request: retire `TASKS.md`, `PLANNING.md`, `CHANGELOG.md`, `rules/session-hygiene.md` and the `handoff` and `update-docs` skills (their content moves into `context/`, and work files and log entries replace the handoff routine); keep the `condense-repo` skill as a tool for later cleanup passes; and replace `.claude/CLAUDE.md` with the root pointer files, moving into `context/setup.md` only these of its rules: verify with the test command before saying done; re-read a file before editing it and check the edit applied; and when renaming anything, search separately for calls, type-level uses, string literals, `use`/`mod` lines and re-exports. Drop its "phased execution" and "sub-agent swarming" rules, which conflict with this prompt's phases and gates..
 - If the repository already has a `context/` folder or a `SPECS.md`, read it, work out which phase the project is in from what is merged, and continue from there instead of starting over.
 
 ## Phase 1: Gather the brief
@@ -85,18 +92,19 @@ Translate the web- and TypeScript-specific parts to Rust: in Rust, "pure and imm
 - **`decisions/`**: one note per decision or batch of answers from Mae, named `YYYY-MM-DD-<slug>.md`, in their words, saying what it changes. A note that replaces an earlier one marks the old note `superseded by <file>`.
 - **`domain.md`**: the entities, their relationships, and the consistency rules any example or hardcoded data must satisfy.
 - **`deliverables/`**: one checklist per deliverable in 1. SPECS.md describing the planned base implementation of the game, a full rewrite of the existing codebase
-2. A visual proposal for each core screen of the game proposed in SPECS.md
-3. An overhauled prototype of the mech game, built off of SPEC.md, each item referencing definition-of-done IDs. The `SPECS.md` checklist holds the required outline (Phase 3), and one more checklist holds a final review script that mirrors how the work will be evaluated.
+2. A visual proposal for each core screen of the game proposed in SPECS.md, as a static mockup image per screen, committed under `design/`
+3. An overhauled prototype of the mech game, built off of SPECS.md, replacing the existing code in `src/` (which stays untouched until SPECS.md merges), each item referencing definition-of-done IDs. The `SPECS.md` checklist holds the required outline (Phase 3), and one more checklist holds a final review script that mirrors how the work will be evaluated.
 - **`todo.md`**: the plan as phases with checkboxes, top to bottom. The first unticked box is always the next action. A box is ticked in the commit that finishes it. No status block that every session rewrites.
 - **`setup.md`**: the session routine (below), the repository facts, "Rules that are easy to break", "Which source wins" (on what to build: brief, then decisions, then definition of done, then `SPECS.md`, then checklists; on what exists: git and the files themselves; when two disagree, correct the lower one and never change the brief), "Where things go" (a table: each kind of fact and its one home), tools, and a dated "Gotchas and preferences" list.
 - **`work/`** and **`log/`**, each with a README giving its rules and format:
     - A work file is named for its branch (every character other than a letter, digit, `.`, `_` or `-` becomes `-`). Its first line is `# <goal in plain words>`, then: branch and PR, State, Next action, Tried and ruled out, Waiting on Mae, Last verified (command, result, UTC date). About 300 words. Only its own branch edits it.
     - A log entry is named `YYYY-MM-DD-HHMM-<slug>.md` in UTC, with: date and who, PR and branch, Input, Changed, Verified, Open. Never edited once merged. Nothing keeps a list of entries, so parallel branches never conflict on a shared table.
 - **`_templates/context-note.md`**: front matter (title, topic, sources, updated, status) and Summary, Details, Open questions, Related.
-- **`check.py`**: a script needing only Python 3 and git that changes nothing and exits 1 on any failure. It checks: (1) no file matching src/** exists in the working tree or in history unless `SPECS.md` was first committed alone, earlier; (2) every relative Markdown link in `context/` and every `@` import in the root agent files resolves; (3) every file in `context/` appears in the README index; (4) every definition-of-done ID mentioned anywhere is defined exactly once and is covered by some deliverable checklist; (5) every question number mentioned has a row in `open-questions.md`; (6) log and work file names follow their rules, and no work file survives on the default branch; (7) nothing is committed on a local default branch that is not on the remote. It also lists every unmerged remote branch with the goal line of its work file, so a new session sees work in flight. Add a short test for the commit-order check.
+- **`check.py`**: a script needing only Python 3 and git that changes nothing and exits 1 on any failure. It checks: (1) no commit creates, changes or deletes a file matching src/** unless `SPECS.md` was first committed alone, earlier, counting only commits after the kickoff's baseline (the default branch's commit when this kickoff began, recorded in `setup.md`), and no uncommitted change in the working tree touches such a file before then; (2) every relative Markdown link in `context/` and every `@` import in the root agent files resolves; (3) every file in `context/` appears in the README index; (4) every definition-of-done ID mentioned anywhere is defined exactly once and is covered by some deliverable checklist; (5) every question number mentioned has a row in `open-questions.md`; (6) log and work file names follow their rules, and no work file survives on the default branch; (7) nothing is committed on a local default branch that is not on the remote. It also lists every unmerged remote branch with the goal line of its work file, so a new session sees work in flight. Add a short test for the commit-order check.
 - **Root `AGENTS.md` and `CLAUDE.md`**: short pointers, no project facts. They say "read these two files in full first", import `context/README.md` and `context/todo.md` (each `@context/...` line alone on its line, no backticks), and restate the rules that cannot wait: spec before code, never commit to the default branch, run `python3 context/check.py` at start and before every push, and claim and close work with work files and log entries.
 - If the repository has CI, run `check.py` and cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
-(cargo check for a fast type-check while working) on every pull request.
+(cargo check for a fast type-check while working)
+The existing code is exempt until it is overhauled. On main at 9c2f526, `cargo test` passes (18 tests), but `cargo fmt --check` and clippy fail on the old code (6 clippy errors). Do not fix old files only to make these pass; every new or rewritten file must pass all three. on every pull request.
 
 **Session routine** (write it into `setup.md` and follow it yourself from now on):
 
@@ -131,7 +139,7 @@ Then:
 - **Cold-read test:** give `SPECS.md` alone to a fresh agent and ask it to list every question it would need answered to build from it. Fix the spec until the list is empty. Record the result in your log entry.
 - Commit `SPECS.md` **alone**: that commit touches no other file. Put it in its own pull request holding only that commit, so it stays alone however the pull request is merged (tell Mae not to squash it together with anything else). Ticking boxes and the log entry go in a separate, later pull request.
 
-**GATE 2.** Stop and ask Mae to merge the `SPECS.md` pull request. Create no file matching src/** until it is on the default branch and `check.py` passes on a fresh fetch.
+**GATE 2.** Stop and ask Mae to merge the `SPECS.md` pull request. Create, change or delete no file matching src/** until it is on the default branch and `check.py` passes on a fresh fetch.
 
 ## Phase 4: Build, bound to the spec
 
@@ -145,10 +153,12 @@ Then:
 
 ## Phase 5: Final review and handoff
 
-- Run the final review checklist against every definition-of-done item, in every target environment from - Rust
-- Windows/Linux application
-- Runs on average hardware
--.
+- Run the final review checklist against every definition-of-done item, in every target environment from - Language: Rust.
+- Everything else is open. For every system (rendering, windowing and input, UI, networking and the netcode model, simulation structure, pathfinding, physics and collision, audio, serialization, logging, dev tools and test environment, build and packaging) research the options and propose two or three with a recommendation, as open questions before `SPECS.md`. The current stack (macroquad 0.4, matchbox_socket WebRTC peer-to-peer, deterministic lockstep at 60 FPS with state hashing and rollback-and-replay, serde + bincode, tokio, log + simplelog) is one option, not the default.
+- 2 to 8 players per match.
+- Low reliance on graphical rendering: simple visuals; the simulation and the netcode carry the game.
+- Windows and Linux desktop application.
+- Runs on average hardware..
 - Fix what fails and re-run only the failing checks.
 - Tick the remaining boxes, close your work file with a log entry, and tell Mae the work is ready for review, with the pull request links.
 

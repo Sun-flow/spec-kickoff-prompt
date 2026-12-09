@@ -1,12 +1,12 @@
 # Mech Game Dev: kickoff fields
 
-Imported on 2026-12-09 from the draft "My first prompt" on the live page, unchanged. The open gaps are in [notes.md](notes.md): settle them here, then run `python3 fill.py projects/mech-game-ddev` to rebuild [kickoff-prompt.md](kickoff-prompt.md).
+Imported on 2026-12-09 from the draft "My first prompt" on the live page, then updated the same day with Mae's answers to the gaps in [notes.md](notes.md). After any change, run `python3 fill.py projects/mech-game-ddev` to rebuild [kickoff-prompt.md](kickoff-prompt.md).
 
 ## PROJECT NAME
 Mech Game Dev
 
 ## REPO
-https://github.com/Sun-flow/mech-game-ddev
+Sun-flow/mech-game-ddev, default branch main. The repo is public.
 
 ## SUBJECT MATTER
 We are an indie team building the skeleton of a Mechabellum-like auto-battler RTS with turn-based planning and auto-fighting combats. Supports multiplayer, aesthetic customizations, seamless state-sync in-game, solid dev-suite tools and test-environment. Written in Rust. Our users are video game players, who would like to engage in competitive online strategy games.
@@ -15,7 +15,9 @@ We are an indie team building the skeleton of a Mechabellum-like auto-battler RT
 Mae
 
 ## BRIEF SOURCES
-Mechabellum Game files: C:\Program Files (x86)\Steam\steamapps\common\Mechabellum
+1. The Mechabellum game files on Mae's Windows PC: C:\Program Files (x86)\Steam\steamapps\common\Mechabellum. A cloud session cannot reach this path. Read it through a remote session on Mae's machine (Remote Control or folder access, which Mae approves). Transcribe what you learn (units, mechanics, phases, screens, numbers) into `context/brief.md`, citing the file each fact came from. Never commit the game's own files, assets or extracted data: they are someone else's copyrighted work and this repo is public.
+2. The existing repo, as reference only (where it disagrees with the brief, the brief wins): `.claude/GUIDELINES.md` (architecture principles: canonical player IDs, sender-embedded IDs, determinism constraints), `balance/` (unit and tech numbers, matchup notes), `.claude/TASKS.md` backlog and `.claude/CHANGELOG.md` decisions and fixed desync bugs (for example canonical sort by unit ID, unit IDs sent with each build), `.claude/PLANNING.md` roadmap, and `docs/superpowers/specs/` (past designs). Carry the lessons into `domain.md` and the definition of done as rules for the rewrite.
+3. The existing agent setup in `.claude/` is superseded by `context/`. In the rule-book pull request: retire `TASKS.md`, `PLANNING.md`, `CHANGELOG.md`, `rules/session-hygiene.md` and the `handoff` and `update-docs` skills (their content moves into `context/`, and work files and log entries replace the handoff routine); keep the `condense-repo` skill as a tool for later cleanup passes; and replace `.claude/CLAUDE.md` with the root pointer files, moving into `context/setup.md` only these of its rules: verify with the test command before saying done; re-read a file before editing it and check the edit applied; and when renaming anything, search separately for calls, type-level uses, string literals, `use`/`mod` lines and re-exports. Drop its "phased execution" and "sub-agent swarming" rules, which conflict with this prompt's phases and gates.
 
 ## GRADED RULES
 - Player outcomes should always be aligned -- the same winner should occur on all clients, for the same reasons, and be confirmable as aligned
@@ -23,15 +25,17 @@ Mechabellum Game files: C:\Program Files (x86)\Steam\steamapps\common\Mechabellu
 - Do not expose personal information of the developer, playtesters, or users, to the public repository. Always anonymize any feedback or information gained.
 
 ## TECH CONSTRAINTS
-- Rust
-- Windows/Linux application
-- Runs on average hardware
-- 
+- Language: Rust.
+- Everything else is open. For every system (rendering, windowing and input, UI, networking and the netcode model, simulation structure, pathfinding, physics and collision, audio, serialization, logging, dev tools and test environment, build and packaging) research the options and propose two or three with a recommendation, as open questions before `SPECS.md`. The current stack (macroquad 0.4, matchbox_socket WebRTC peer-to-peer, deterministic lockstep at 60 FPS with state hashing and rollback-and-replay, serde + bincode, tokio, log + simplelog) is one option, not the default.
+- 2 to 8 players per match.
+- Low reliance on graphical rendering: simple visuals; the simulation and the netcode carry the game.
+- Windows and Linux desktop application.
+- Runs on average hardware.
 
 ## DELIVERABLES
 1. SPECS.md describing the planned base implementation of the game, a full rewrite of the existing codebase
-2. A visual proposal for each core screen of the game proposed in SPECS.md
-3. An overhauled prototype of the mech game, built off of SPEC.md
+2. A visual proposal for each core screen of the game proposed in SPECS.md, as a static mockup image per screen, committed under `design/`
+3. An overhauled prototype of the mech game, built off of SPECS.md, replacing the existing code in `src/` (which stays untouched until SPECS.md merges)
 
 ## PAST BUILD RULES
 Accessibility rule set shared by past builds (newest first; all public Sun-flow repos):
@@ -55,3 +59,4 @@ src/**
 ## TEST COMMAND
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 (cargo check for a fast type-check while working)
+The existing code is exempt until it is overhauled. On main at 9c2f526, `cargo test` passes (18 tests), but `cargo fmt --check` and clippy fail on the old code (6 clippy errors). Do not fix old files only to make these pass; every new or rewritten file must pass all three.

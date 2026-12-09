@@ -1,6 +1,6 @@
 # Mech Game Dev: notes for the kickoff
 
-Status: **fields imported, gaps open, prompt not run yet.**
+Status: **fields settled with Mae's answers, prompt ready, not run yet.**
 
 ## The repo as it stands (checked 2026-12-09, `origin/main` at 9c2f526)
 
@@ -10,17 +10,31 @@ Status: **fields imported, gaps open, prompt not run yet.**
 - Existing docs that could count as input: `balance/` (units, techs, matchup design notes), `docs/superpowers/specs/` and `plans/` (seven refactor designs), and `.claude/` (CLAUDE.md, GUIDELINES.md, PLANNING.md, TASKS.md, CHANGELOG.md, three skills).
 - The draft's test command against `main`: `cargo test` passes (18 tests, all in `src/determinism.rs`); `cargo fmt --check` fails (unformatted files); `cargo clippy --all-targets -- -D warnings` fails with 6 errors (3 "very complex type", 3 "too many arguments").
 
-## Gaps to settle before running the prompt
+## Gaps and Mae's answers (2026-12-09)
 
-Each has a proposed answer. Questions are numbered so replies can refer to them.
+1. **Brief sources out of reach.** Answer: the session that runs the kickoff reads the game files through a remote session on Mae's machine. Folded into BRIEF SOURCES, with a rule never to commit the game's own files (copyrighted, and the repo is public). The existing repo docs are listed as reference inputs.
+2. **`src/**` already exists.** Answer: "no edits or changes in src until" SPECS.md merges. Applied to the template itself (rule 3, `check.py` check 1 and Gate 2 now forbid creating, changing or deleting matching files, counted from a baseline commit), so it also works for any repo that already has code. Deliverable 3 says the rewrite replaces `src/`.
+3. **Technical constraints.** Answer: the stack is open; research and propose options for every system; 2 to 8 players; low reliance on graphical rendering. Folded in. Rust stays fixed (the subject says "Written in Rust").
+4. **Test command fails on `main`.** Answer: the old code is exempt until overhauled. Folded into TEST COMMAND.
+5. **Existing `.claude/` rules.** Answer: assess them for the template and for future development. Assessment below; the outcome is folded into BRIEF SOURCES item 3.
+6. **Small fixes.** Answer: yes. REPO names the default branch and that the repo is public; deliverable 3 says `SPECS.md`; deliverable 2 is a static mockup image per screen under `design/`.
+7. **Past build rules live in other repos.** Unchanged; the field's summaries carry the rules if a link fails.
 
-1. **Brief sources are out of reach.** The only source is a path on Mae's Windows PC, which a cloud session cannot read. Game install files are also mostly compiled assets, not a readable brief, and copying them into a public repo would publish someone else's copyrighted files. *Proposed:* Mae writes or dictates a short design brief (the Mechabellum features to copy and to leave out), and the existing `balance/` docs and the current game count as brief sources too.
-2. **`src/**` already exists.** Rule 3 says no `src/**` file may exist on any branch, or in history, before `SPECS.md` lands alone. `main` already has 36 files there, so the rule and `check.py` fail on day one. *Proposed:* treat the current code as a reference input; set the rule to apply to files added after a named commit (9c2f526), and the rewrite either replaces `src/` in place after the spec merges or starts in a new path such as `game/**`.
-3. **Technical constraints end with an empty bullet**, and say nothing about the existing stack. *Proposed:* fill in whether macroquad, matchbox (WebRTC peer-to-peer) and lockstep with rollback stay, or are open for the rewrite; also the player count to plan for (2 now, more later?), the target frame rate, and what "average hardware" means (for example a 2018 laptop with integrated graphics at 1080p).
-4. **The test command fails on `main` today** (fmt and clippy, above). *Proposed:* say in the field that the old code is exempt until the rewrite replaces it, or fix fmt and clippy in a small PR first.
-5. **Existing agent config.** `.claude/CLAUDE.md` has its own rules (phased edits of at most 5 files, required sub-agent swarms, `/handoff` docs). The prompt creates a root `CLAUDE.md` and a `context/` rule book. *Proposed:* the kickoff retires `.claude/TASKS.md`, `PLANNING.md` and `CHANGELOG.md` into `context/`, and keeps only the parts of `.claude/CLAUDE.md` Mae still wants, moved into `context/setup.md`.
-6. **Small fixes.** The repo field has no default branch (*proposed:* "Sun-flow/mech-game-ddev, default branch main, public"). Deliverable 3 says `SPEC.md` (*proposed:* `SPECS.md`). Deliverable 2 does not say what a visual proposal is made with (*proposed:* static mockup images per screen, committed under `context/`).
-7. **Past build rules live in other repos.** They are public, so a session can read them on GitHub, but only if its GitHub access reaches them. *Proposed:* keep as is; the summaries in the field already carry the rules if a link fails.
+Still open, left for the kickoff's own open questions at Gate 1: what "average hardware" means (proposed: a 2018 laptop with integrated graphics at 1080p, 60 FPS simulation), and whether 1000s of entities is per match across all 8 players.
+
+## Assessment of the existing `.claude/` setup
+
+| Item | For the template | For the build | Outcome |
+| --- | --- | --- | --- |
+| `GUIDELINES.md` architecture and determinism principles | Lesson: existing code holds domain rules worth carrying | High: canonical IDs, fixed timestep, no float randomness, canonical ordering | Brief input (reference) |
+| `CHANGELOG.md` decisions and fixed desync bugs | None | High: why time dilation, sync barrier, unit IDs in builds, sort by ID | Brief input, then retired |
+| `TASKS.md` backlog, `PLANNING.md` roadmap | None | Medium: candidate features and known weak spots | Brief input, then retired |
+| `CLAUDE.md` rules 4, 9, 10 (verify before done, re-read before edit, rename search checklist) | Worth adding to the template's rules for any compiled language | Keep | Moved to `context/setup.md` |
+| `CLAUDE.md` phased execution (5 files, wait for approval) and sub-agent swarming | Conflicts with the prompt's phases and gates | Drop | Dropped |
+| `CLAUDE.md` Step 0 dead-code cleanup, read budget, truncation notes | None | Low for a rewrite | Dropped |
+| `rules/session-hygiene.md`, `handoff` and `update-docs` skills | The prompt's work files and log entries do this job | Superseded | Retired |
+| `condense-repo` skill | None | Useful for later cleanup passes | Kept |
+| Skill-gap awareness ("pause and discuss a missing skill") | Small, worth considering for the template | Keep | Lesson |
 
 ## Lessons for the template
 
